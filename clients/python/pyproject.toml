@@ -1,0 +1,11 @@
+[project]
+name = "freedailypro"
+version = "0.1.0"
+description = "Small Python client for the FreeDailyPro API"
+license = { text = "MIT" }
+authors = [{ name = "FreeDailyPro / DreamUSA LLC", email = "support@freedailypro.com" }]
+requires-python = ">=3.9"
+keywords = ["freedailypro", "api-client", "mcp", "pdf", "text-tools"]
+
+[tool.setuptools]
+py-modules = ["freedailypro"]
