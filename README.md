@@ -4,30 +4,65 @@ A small MCP server and API clients for the [FreeDailyPro API](https://www.freeda
 
 Published by FreeDailyPro (DreamUSA LLC) under the MIT license. This repository contains the wrapper and clients only. The service behind the API is not part of it.
 
-## Quick start, no key
+## Quick start
 
-This package is not published to npm. Run it from a clone of this repository (Node 18 or newer):
+This package is not published to npm. You can still run it without cloning, because npx can run a package straight from a GitHub repository. You need Node 18 or newer and git. The first run downloads the repository and its one dependency, so it takes a little longer than later runs.
 
 ```bash
-git clone https://github.com/FreeDailyPro/freedailypro-api-mcp.git
-cd freedailypro-api-mcp
-npm install
+npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
 ```
 
-Add the server to your MCP client (Claude Desktop, Cursor and others use the same shape). Use the absolute path of your clone:
+That starts the server on stdio, which is how MCP clients talk to it, so you normally put the line in a client config (below) instead of typing it. npx runs the current `main` branch. To run a fixed version, add a commit id: `npx -y github:FreeDailyPro/FreeDailyPro-API-MCP#<commit>`.
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` and restart the app:
 
 ```json
 {
   "mcpServers": {
     "freedailypro": {
-      "command": "node",
-      "args": ["/absolute/path/to/freedailypro-api-mcp/bin/freedailypro-mcp.js"]
+      "command": "npx",
+      "args": ["-y", "github:FreeDailyPro/FreeDailyPro-API-MCP"],
+      "env": { "FREEDAILYPRO_API_KEY": "YOUR_API_KEY" }
     }
   }
 }
 ```
 
-With no key set, the server starts in demo mode and exposes three text tools that the API answers without a key: `word_count`, `generate_slug` and `case_convert`. Restart the client and ask: "Make a URL slug for '10 Tips for Better PDF Compression' and count the words in this paragraph."
+### Claude Code
+
+```bash
+claude mcp add freedailypro --env FREEDAILYPRO_API_KEY=YOUR_API_KEY -- npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
+```
+
+Without a key, leave out the `--env` part:
+
+```bash
+claude mcp add freedailypro -- npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
+```
+
+### Cursor and other clients (mcp.json)
+
+Cursor reads `~/.cursor/mcp.json` or `.cursor/mcp.json` in a project. Other clients that use an `mcpServers` block take the same shape:
+
+```json
+{
+  "mcpServers": {
+    "freedailypro": {
+      "command": "npx",
+      "args": ["-y", "github:FreeDailyPro/FreeDailyPro-API-MCP"],
+      "env": { "FREEDAILYPRO_API_KEY": "YOUR_API_KEY" }
+    }
+  }
+}
+```
+
+Replace `YOUR_API_KEY` with your own key. To try the demo instead, delete the whole `env` line.
+
+### Demo mode, no key
+
+With no key set (or a blank one), the server starts in demo mode. It lists three text tools that the API answers without a key: `word_count`, `generate_slug` and `case_convert`, which call `/v1/text/word-count`, `/v1/text/slug` and `/v1/text/case-convert`. Demo calls are limited to 10 per UTC hour per IP address. Restart the client and ask: "Make a URL slug for '10 Tips for Better PDF Compression' and count the words in this paragraph."
 
 The same demo from a shell, without MCP:
 
@@ -36,6 +71,26 @@ curl -s -X POST https://api.freedailypro.com/v1/text/slug \
   -H 'content-type: application/json' \
   -d '{"text":"10 Tips for Better PDF Compression"}'
 ```
+
+### Trial key
+
+A trial key allows 20,000 calls a month. With a key, the server lists every tool the API offers, not only the three demo tools. Get one at https://www.freedailypro.com/developers and put it in `FREEDAILYPRO_API_KEY`. Keep it out of files you commit.
+
+### At the limit
+
+When the demo allowance (10 calls per UTC hour per IP) or your key's monthly allowance is used up, the API answers HTTP 429. The server returns that as an error result that includes an upgrade link: https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit. Details of the result are under "When a limit is reached" below.
+
+### Run from a clone instead
+
+If you prefer to read the code first, or cannot use npx from GitHub:
+
+```bash
+git clone https://github.com/FreeDailyPro/FreeDailyPro-API-MCP.git
+cd FreeDailyPro-API-MCP
+npm install
+```
+
+Then point your client at the absolute path of your clone, with `"command": "node"` and `"args": ["/absolute/path/to/FreeDailyPro-API-MCP/bin/freedailypro-mcp.js"]`.
 
 ## Limits
 
@@ -51,19 +106,7 @@ Keys and plans: https://www.freedailypro.com/developers. The service decides wha
 
 ## Using a key
 
-Set `FREEDAILYPRO_API_KEY` in the server environment. The server then lists and forwards every tool the API offers.
-
-```json
-{
-  "mcpServers": {
-    "freedailypro": {
-      "command": "node",
-      "args": ["/absolute/path/to/freedailypro-api-mcp/bin/freedailypro-mcp.js"],
-      "env": { "FREEDAILYPRO_API_KEY": "your_key" }
-    }
-  }
-}
-```
+Set `FREEDAILYPRO_API_KEY` in the server environment, as in the config blocks above. The server then lists and forwards every tool the API offers.
 
 | Variable | Purpose |
 | --- | --- |
