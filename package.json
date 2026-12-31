@@ -1,6 +1,7 @@
 {
   "name": "freedailypro-mcp",
   "version": "0.1.0",
+  "mcpName": "io.github.FreeDailyPro/freedailypro-api-mcp",
   "description": "Thin MCP server that forwards tool calls to the FreeDailyPro API at api.freedailypro.com. API key comes from an environment variable. Includes a keyless demo mode.",
   "type": "module",
   "bin": {
@@ -11,10 +12,9 @@
     "bin",
     "src",
     "clients",
-    "examples",
+    "!**/__pycache__",
     "README.md",
-    "LICENSE",
-    "SECURITY.md"
+    "LICENSE"
   ],
   "scripts": {
     "start": "node bin/freedailypro-mcp.js",
@@ -28,22 +28,22 @@
   "author": "FreeDailyPro / DreamUSA LLC <support@freedailypro.com>",
   "homepage": "https://www.freedailypro.com/developers",
   "keywords": [
-    "mcp",
-    "model-context-protocol",
-    "mcp-server",
-    "api-client",
-    "pdf",
-    "text-tools",
-    "developer-tools",
-    "calculators",
     "ai-agents",
+    "api-client",
+    "calculators",
     "claude",
-    "cursor"
+    "cursor",
+    "developer-tools",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "nodejs",
+    "pdf",
+    "text-tools"
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0"
   },
-  "private": true,
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "eslint": "^9.0.0",
@@ -52,5 +52,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/FreeDailyPro/freedailypro-api-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FreeDailyPro/freedailypro-api-mcp/issues"
   }
 }

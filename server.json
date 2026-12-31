@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.FreeDailyPro/freedailypro-api-mcp",
+  "title": "FreeDailyPro",
+  "description": "PDF, text, calculator and developer tools from the FreeDailyPro API. Demo mode needs no key.",
+  "repository": {
+    "url": "https://github.com/FreeDailyPro/FreeDailyPro-API-MCP",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.freedailypro.com/developers",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "freedailypro-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "FREEDAILYPRO_API_KEY",
+          "description": "Your FreeDailyPro API key. Leave empty to use demo mode (3 text tools, 10 calls per UTC hour per IP).",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
