@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freedailypro": {
+      "command": "npx",
+      "args": ["-y", "freedailypro-mcp"]
+    }
+  }
+}
