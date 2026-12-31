@@ -1,7 +1,7 @@
 import http from "node:http";
 
 /** Local stand-in for api.freedailypro.com. Records every request. */
-export function startMock({ demoLimit = 2 } = {}) {
+export function startMock({ demoLimit = 2, tier429, bare429 = false } = {}) {
   const seen = [];
   let anon = 0;
   const server = http.createServer((req, res) => {
@@ -23,7 +23,10 @@ export function startMock({ demoLimit = 2 } = {}) {
         const m = JSON.parse(body);
         if (m.method === "tools/list") return json(200, { jsonrpc: "2.0", id: m.id, result: { tools: [{ name: "pdf_merge", description: "Merge PDFs", inputSchema: { type: "object", properties: {} } }] } });
         if (!key) return json(401, { error: "Missing API key. Pass it in the X-API-Key header." });
-        if (key === "limited") return json(429, { error: "Monthly call limit reached for this key.", limit: 20000, used: 20000 }, { "retry-after": "3600" });
+        if (key === "limited") {
+          if (bare429) return json(429, { error: "Monthly call limit reached for this key.", ...(tier429 ? { plan_tier: tier429 } : {}) });
+          return json(429, { error: "Monthly call limit reached for this key.", limit: 20000, used: 20000, ...(tier429 ? { plan_tier: tier429 } : {}) }, { "retry-after": "3600" });
+        }
         if (key === "bad") return json(401, { error: "Invalid or revoked API key." });
         // SSE framing, as the hosted endpoint may use it
         res.writeHead(200, { "content-type": "text/event-stream" });

@@ -112,9 +112,10 @@ test("429 in key mode adds limit, used and retry-after when the API sends them",
   const m = await startMock();
   const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "limited" });
   const r = await c.callTool({ name: "pdf_merge", arguments: {} });
+  // Original fields unchanged; key_state is new and upgrade_url gained utm_content.
   assert.deepEqual(r.structuredContent, {
     error: "limit_reached", status: 429, message: "Monthly call limit reached for this key.",
-    upgrade_url: UPGRADE_URL, limit: 20000, used: 20000, retry_after_seconds: 3600,
+    upgrade_url: UPGRADE_URL + "&utm_content=key", limit: 20000, used: 20000, retry_after_seconds: 3600, key_state: "key",
   });
   m.server.close();
 });
@@ -172,5 +173,66 @@ test("a blank key counts as demo mode", async () => {
   const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "   " });
   const { tools } = await c.listTools();
   assert.equal(tools.length, 3);
+  m.server.close();
+});
+
+// ---- limit messages by caller state ----
+const DEMO_URL = UPGRADE_URL + "&utm_content=demo";
+
+test("429 with no key: says demo, points to a trial key first, utm_content=demo", async () => {
+  const m = await startMock({ demoLimit: 0 });
+  const c = await connect({ FREEDAILYPRO_API_URL: m.url });
+  const r = await c.callTool({ name: "word_count", arguments: { text: "a" } });
+  assert.equal(r.structuredContent.key_state, "demo");
+  assert.equal(r.structuredContent.upgrade_url, DEMO_URL);
+  const t = text(r);
+  assert.ok(t.startsWith(r.structuredContent.message), "API message stays first and unchanged");
+  assert.match(t, /get a trial key \(20,000 calls a month\)/);
+  assert.doesNotMatch(t, /Premium/, "demo callers are not sent to paid plans first");
+  assert.ok(t.trimEnd().endsWith(`Upgrade: ${DEMO_URL}`));
+  m.server.close();
+});
+
+test("429 with a key and no tier from the API: used of limit, reset time, paid plans, utm_content=key", async () => {
+  const m = await startMock();
+  const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "limited" });
+  const r = await c.callTool({ name: "pdf_merge", arguments: {} });
+  const t = text(r);
+  assert.ok(t.startsWith("Monthly call limit reached for this key."));
+  assert.match(t, /Used 20000 of 20000 calls this month\./);
+  assert.match(t, /reset in about 60 minutes/);
+  assert.match(t, /Premium \$24 a month with 200K calls, Ultra \$69 with 750K, Mega \$129 with 2M/);
+  assert.doesNotMatch(t, /Add an API key/);
+  assert.equal(r.structuredContent.key_state, "key");
+  m.server.close();
+});
+
+test("429 where the API says plan_tier trial or paid gets that key_state and utm_content", async () => {
+  for (const tier of ["trial", "paid"]) {
+    const m = await startMock({ tier429: tier });
+    const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "limited" });
+    const r = await c.callTool({ name: "pdf_merge", arguments: {} });
+    assert.equal(r.structuredContent.key_state, tier);
+    assert.equal(r.structuredContent.upgrade_url, UPGRADE_URL + "&utm_content=" + tier);
+    if (tier === "paid") assert.match(text(r), /Your plan has reached its monthly allowance/);
+    m.server.close();
+  }
+});
+
+test("a 429 with no numbers still reads cleanly and never prints the key", async () => {
+  const m = await startMock({ tier429: "trial", bare429: true });
+  const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "limited" });
+  const r = await c.callTool({ name: "pdf_merge", arguments: {} });
+  assert.doesNotMatch(text(r), /Used |reset in|undefined|NaN/);
+  assert.doesNotMatch(JSON.stringify(r), /x-api-key|"limited"/);
+  assert.match(text(r), /pick a plan/);
+  m.server.close();
+});
+
+test("non-429 errors are unchanged (no key_state)", async () => {
+  const m = await startMock();
+  const c = await connect({ FREEDAILYPRO_API_URL: m.url, FREEDAILYPRO_API_KEY: "bad" });
+  const r = await c.callTool({ name: "pdf_merge", arguments: {} });
+  assert.equal(r.structuredContent, undefined);
   m.server.close();
 });

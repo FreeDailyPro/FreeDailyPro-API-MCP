@@ -78,7 +78,12 @@ A trial key allows 20,000 calls a month. With a key, the server lists every tool
 
 ### At the limit
 
-When the demo allowance (10 calls per UTC hour per IP) or your key's monthly allowance is used up, the API answers HTTP 429. The server returns that as an error result that includes an upgrade link: https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit. Details of the result are under "When a limit is reached" below.
+When the demo allowance (10 calls per UTC hour per IP) or your key's monthly allowance is used up, the API answers HTTP 429. The server returns that as an error result. The text starts with the API's own message, unchanged, then says what to do next:
+
+- **No key (demo):** get a trial key (20,000 calls a month) at https://www.freedailypro.com/developers and set it as `FREEDAILYPRO_API_KEY`. The demo allowance also resets by itself, and the result says roughly when.
+- **With a key:** calls used of the limit, when it resets if the API says so, and the paid plans: Premium $24 a month with 200K calls, Ultra $69 with 750K, Mega $129 with 2M.
+
+The result ends with one link, `Upgrade: https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit&utm_content=...`. The `utm_content` value says who hit the limit: `demo`, `trial`, `paid`, or `key` when the API does not say which kind of key it is. It carries no key or personal data. Details are under "When a limit is reached" below.
 
 ### Run from a clone instead
 
@@ -115,21 +120,25 @@ Set `FREEDAILYPRO_API_KEY` in the server environment, as in the config blocks ab
 
 ## When a limit is reached (HTTP 429)
 
-The tool result has `isError: true`. Its text is the API's own message, then `Add an API key or a pass at https://www.freedailypro.com/developers`, then an `Upgrade:` line. It also carries `structuredContent` so an agent can act on it without parsing text:
+The tool result has `isError: true`. Its text is the API's own message, unchanged, followed by a short next step for the caller and an `Upgrade:` line (see "At the limit"). It also carries `structuredContent` so an agent can act on it without parsing text:
 
 ```json
 {
   "error": "limit_reached",
   "status": 429,
   "message": "the API's own message, unchanged",
-  "upgrade_url": "https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit",
+  "upgrade_url": "https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit&utm_content=trial",
   "limit": 20000,
   "used": 20000,
-  "retry_after_seconds": 3600
+  "retry_after_seconds": 3600,
+  "key_state": "trial"
 }
 ```
 
-`limit`, `used` and `retry_after_seconds` appear only when the API sends them.
+- `limit`, `used` and `retry_after_seconds` appear only when the API sends them.
+- `key_state` is `demo` when no key is set. With a key it is `trial` or `paid` when the API says so (its `plan_tier` field), otherwise `key`.
+- `upgrade_url` matches `key_state` in `utm_content`.
+- Your key is never printed, logged or included in the result.
 
 ## Timeouts and retries
 

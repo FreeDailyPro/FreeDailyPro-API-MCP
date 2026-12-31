@@ -43,6 +43,28 @@ export function messageFromBody(status, text) {
   return (text || `HTTP ${status}`).slice(0, 500);
 }
 
+const UPGRADE_BASE = "https://www.freedailypro.com/developers?utm_source=github&utm_medium=mcp&utm_campaign=trial_limit";
+
+/** Developers-page link for a caller state. utm_content tells demo, trial and paid callers apart. */
+export function upgradeUrl(content) {
+  return content ? `${UPGRADE_BASE}&utm_content=${encodeURIComponent(content)}` : UPGRADE_BASE;
+}
+
+/**
+ * Who hit the limit, from facts only: no key is "demo"; a key plus the API's own plan_tier ("trial" or "paid") is that tier;
+ * a key with no tier from the API is plain "key". Never reads or returns the key itself.
+ */
+export function keyStateFor(hasKey, text) {
+  if (!hasKey) return "demo";
+  try {
+    const j = JSON.parse(text);
+    if (j && (j.plan_tier === "trial" || j.plan_tier === "paid")) return j.plan_tier;
+  } catch {
+    /* not JSON */
+  }
+  return "key";
+}
+
 /** Read the numbers the API may send with a 429 (limit, used, retry-after). Missing values are left out. */
 export function limitDetails(text, headers) {
   const out = {};
@@ -53,7 +75,8 @@ export function limitDetails(text, headers) {
   } catch {
     /* not JSON */
   }
-  const ra = Number(headers && typeof headers.get === "function" ? headers.get("retry-after") : undefined);
+  const raw = headers && typeof headers.get === "function" ? headers.get("retry-after") : null;
+  const ra = raw === null || raw === undefined || String(raw).trim() === "" ? NaN : Number(raw); // a missing header is not "0 seconds"
   if (Number.isFinite(ra) && ra >= 0) out.retry_after_seconds = ra;
   return out;
 }
