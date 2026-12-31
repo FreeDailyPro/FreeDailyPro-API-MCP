@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const blocks = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]);
+const blocks = [...readme.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
 const mcpBlocks = blocks.map((b) => JSON.parse(b)).filter((j) => j.mcpServers);
 
 test("every json block in the README parses", () => {
