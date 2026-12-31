@@ -1,6 +1,6 @@
 {
   "name": "freedailypro-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.FreeDailyPro/freedailypro-api-mcp",
   "description": "Thin MCP server that forwards tool calls to the FreeDailyPro API at api.freedailypro.com. API key comes from an environment variable. Includes a keyless demo mode.",
   "type": "module",

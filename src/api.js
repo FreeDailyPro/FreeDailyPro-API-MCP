@@ -87,7 +87,7 @@ export function withKeyHint(status, message) {
 }
 
 export async function postJson(baseUrl, path, body, { apiKey, fetchImpl = fetch, headers = {}, timeoutMs = TIMEOUT_MS } = {}) {
-  const h = { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "freedailypro-api-mcp/0.1.0", ...headers };
+  const h = { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "freedailypro-api-mcp/0.1.1", ...headers };
   if (apiKey) h["x-api-key"] = apiKey;
   const res = await fetchImpl(baseUrl + path, { method: "POST", headers: h, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
   const text = await res.text();

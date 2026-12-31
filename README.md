@@ -12,7 +12,7 @@ The package is on npm as `freedailypro-mcp`, so you can run it without cloning. 
 npx -y freedailypro-mcp
 ```
 
-That starts the server on stdio, which is how MCP clients talk to it, so you normally put the line in a client config (below) instead of typing it. npx runs the latest published version. To pin a version, use for example `npx -y freedailypro-mcp@0.1.0`. You can also run the repository directly with `npx -y github:FreeDailyPro/FreeDailyPro-API-MCP`.
+That starts the server on stdio, which is how MCP clients talk to it, so you normally put the line in a client config (below) instead of typing it. npx runs the latest published version. To pin a version, use for example `npx -y freedailypro-mcp@0.1.1`. You can also run the repository directly with `npx -y github:FreeDailyPro/FreeDailyPro-API-MCP`.
 
 ### Claude Desktop
 
