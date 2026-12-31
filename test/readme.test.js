@@ -11,22 +11,20 @@ test("every json block in the README parses", () => {
   for (const b of blocks) JSON.parse(b);
 });
 
-test("MCP config blocks use the github npx line and the placeholder key", () => {
+test("MCP config blocks use the npm npx line and the placeholder key", () => {
   assert.ok(mcpBlocks.length >= 2);
   for (const j of mcpBlocks) {
     const s = j.mcpServers.freedailypro;
     assert.equal(s.command, "npx");
-    assert.deepEqual(s.args, ["-y", "github:FreeDailyPro/FreeDailyPro-API-MCP"]);
+    assert.deepEqual(s.args, ["-y", "freedailypro-mcp"]);
     assert.equal(s.env.FREEDAILYPRO_API_KEY, "YOUR_API_KEY");
   }
 });
 
-test("README has no real-looking key and no npm or PyPI install claim", () => {
+test("README has no real-looking key and no PyPI install claim", () => {
   const stripped = readme.replaceAll("YOUR_API_KEY", "");
   assert.doesNotMatch(stripped, /\b(sk|pk|fdp|fd)[-_][A-Za-z0-9_-]{12,}/i);
   assert.doesNotMatch(stripped, /\b[A-Za-z0-9]{32,}\b/);
-  assert.doesNotMatch(readme, /npm (install|i) (-g )?freedailypro-mcp/);
-  assert.doesNotMatch(readme, /npx (-y )?freedailypro-mcp/);
   assert.doesNotMatch(readme, /pip install/);
 });
 

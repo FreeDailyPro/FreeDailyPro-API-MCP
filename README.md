@@ -6,13 +6,13 @@ Published by FreeDailyPro (DreamUSA LLC) under the MIT license. This repository 
 
 ## Quick start
 
-This package is not published to npm. You can still run it without cloning, because npx can run a package straight from a GitHub repository. You need Node 18 or newer and git. The first run downloads the repository and its one dependency, so it takes a little longer than later runs.
+The package is on npm as `freedailypro-mcp`, so you can run it without cloning. You need Node 18 or newer.
 
 ```bash
-npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
+npx -y freedailypro-mcp
 ```
 
-That starts the server on stdio, which is how MCP clients talk to it, so you normally put the line in a client config (below) instead of typing it. npx runs the current `main` branch. To run a fixed version, add a commit id: `npx -y github:FreeDailyPro/FreeDailyPro-API-MCP#<commit>`.
+That starts the server on stdio, which is how MCP clients talk to it, so you normally put the line in a client config (below) instead of typing it. npx runs the current `main` branch. To run a fixed version, add a commit id: `npx -y freedailypro-mcp@0.1.0`.
 
 ### Claude Desktop
 
@@ -23,7 +23,7 @@ Add this to `claude_desktop_config.json` and restart the app:
   "mcpServers": {
     "freedailypro": {
       "command": "npx",
-      "args": ["-y", "github:FreeDailyPro/FreeDailyPro-API-MCP"],
+      "args": ["-y", "freedailypro-mcp"],
       "env": { "FREEDAILYPRO_API_KEY": "YOUR_API_KEY" }
     }
   }
@@ -33,13 +33,13 @@ Add this to `claude_desktop_config.json` and restart the app:
 ### Claude Code
 
 ```bash
-claude mcp add freedailypro --env FREEDAILYPRO_API_KEY=YOUR_API_KEY -- npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
+claude mcp add freedailypro --env FREEDAILYPRO_API_KEY=YOUR_API_KEY -- npx -y freedailypro-mcp
 ```
 
 Without a key, leave out the `--env` part:
 
 ```bash
-claude mcp add freedailypro -- npx -y github:FreeDailyPro/FreeDailyPro-API-MCP
+claude mcp add freedailypro -- npx -y freedailypro-mcp
 ```
 
 ### Cursor and other clients (mcp.json)
@@ -51,7 +51,7 @@ Cursor reads `~/.cursor/mcp.json` or `.cursor/mcp.json` in a project. Other clie
   "mcpServers": {
     "freedailypro": {
       "command": "npx",
-      "args": ["-y", "github:FreeDailyPro/FreeDailyPro-API-MCP"],
+      "args": ["-y", "freedailypro-mcp"],
       "env": { "FREEDAILYPRO_API_KEY": "YOUR_API_KEY" }
     }
   }
